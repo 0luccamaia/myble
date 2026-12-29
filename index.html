@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>myble</title>
+<meta name="description" content="Leia a Bíblia versículo por versículo">
+<meta name="theme-color" content="#E9E9E3">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="myble">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icones/icone-192.png">
+<link rel="apple-touch-icon" href="icones/icone-180.png">
+<link rel="preload" href="fontes/literata.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="palco">
+<main id="app"></main>
+<div id="velho" inert aria-hidden="true"></div>
+<div id="cor" aria-hidden="true"></div>
+<nav class="nav" id="nav" aria-label="Principal"></nav>
+</div>
+<div id="folha" hidden></div>
+<div id="luz" aria-hidden="true"></div>
+<div id="aviso" role="status" aria-live="polite"></div>
+<script src="livros.js"></script>
+<script src="dados.js"></script>
+<script src="movimento.js"></script>
+<script src="telas.js"></script>
+<script src="leitor.js"></script>
+<script src="inicio.js"></script>
+</body>
+</html>
