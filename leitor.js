@@ -12,7 +12,11 @@ function fecharLeitor(){if(!L)return;clearTimeout(tVisto);obs&&obs.disconnect();
 const topo=()=>`<div class="topo"><button class="red" data-a="casa" aria-label="Início">${I('casa',20)}</button><button class="pil" data-a="livros"><span id="onde"></span>${I('baixo',17)}</button><button class="pil" data-a="letra" aria-label="Ajustes de leitura" style="font-size:19px;padding:0 15px;gap:5px"><span style="font-size:15px">A</span>A</button></div>`;
 function montar(){D.cfg.modo==='p'?montarPagina():montarFeed();prenderTela();
   app.firstChild.addEventListener('click',e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;e.stopPropagation();
-    if(a==='casa')ir('#/hoje');if(a==='livros'){abertos={sec:secaoDe(L.l),liv:L.l,marcar:false};termo='';ir('#/livros')}if(a==='letra')ajustes();if(a==='marca')alternarMarca(L.l,L.c,L.v);if(a==='env')mover($('[data-a=env] svg'),[{transform:'none'},{transform:'translateY(-7px)',offset:.4},{transform:'none'}],420,{easing:'ease-out'}),compartilhar(L.l,L.c,L.v)})}
+    if(a==='casa')ir('#/hoje');if(a==='livros'){abertos={sec:secaoDe(L.l),liv:L.l,marcar:false};termo='';ir('#/livros')}if(a==='letra')ajustes();if(naCapa())return;if(a==='marca')alternarMarca(L.l,L.c,L.v);if(a==='guarda')folhaGuardar(L.l,L.c,L.v,botoes);if(a==='mem'){const r=memDe(L.l,L.c,L.v);r?opcoesMem(r,botoes):BIBLIA.b[L.l][L.c-1][L.v-1]?botaoMemorizar(fazRef(L.l,L.c,L.v),()=>{botoes();mover($('[data-a=mem] svg'),[{transform:'scale(.5) rotate(-90deg)'},{transform:'none'}],520,{easing:MOLA})}):avisar('Esse versículo não tem texto nesta tradução.')}if(a==='env')mover($('[data-a=env] svg'),[{transform:'none'},{transform:'translateY(-7px)',offset:.4},{transform:'none'}],420,{easing:'ease-out'}),compartilhar(L.l,L.c,L.v)})}
+const naCapa=()=>D.cfg.modo==='v'&&!!$('.vs.a')?.classList.contains('capa');
+// a barra mostra o que já foi feito com o versículo da tela
+function botoes(){const b=$('.barra');if(!b||!L)return;const capa=naCapa(),{l,c,v}=L,g=!capa&&guardadoEm(l,c,v).length>0,m=!capa&&!!mk(l,c,v);b.classList.toggle('vazia',capa);
+  const x=$('[data-a=guarda]',b);x.setAttribute('aria-pressed',g);$('span',x).textContent=g?'Guardado':'Guardar';const w=$('[data-a=mem]',b),d=!capa&&!!memDe(l,c,v);w.setAttribute('aria-pressed',d);w.setAttribute('aria-label',d?'Memorizando, ver etapa':'Memorizar');const y=$('[data-a=marca]',b);y.setAttribute('aria-pressed',m);y.setAttribute('aria-label',m?'Tirar a marca':'Marcar')}
 let tGuarda;
 function posicao(l,c,v){L.l=l;L.c=c;L.v=v;D.pos={l,c,v};const o=$('#onde');if(o)o.textContent=nomeCap(l,c);clearTimeout(tGuarda);tGuarda=setTimeout(()=>{salvar();if(L)try{history.replaceState(null,'',`#/ler/${L.l}/${L.c}/${L.v}`)}catch(e){}},400)}
 const seguinte=(l,c)=>c<VERSOS[l].length?[l,c+1]:l<65?[l+1,1]:null;
@@ -34,7 +38,7 @@ function ajustar(secs){ // a letra diminui um pouco nos versículos compridos; s
   rest.forEach(i=>ps[i][0].classList.add('longo'))}
 function montarFeed(){
   const{l,c,v}=L;
-  app.innerHTML=`<div class="leitor">${topo()}<div class="feed" tabindex="0">${capitulo(l,c)}</div><div class="regua" aria-hidden="true"></div><div class="barra"><button data-a="marca" aria-pressed="false">${I('marca')}<span>Marcar</span></button><button data-a="env">${I('env')}Compartilhar</button></div></div>`;
+  app.innerHTML=`<div class="leitor">${topo()}<div class="feed" tabindex="0">${capitulo(l,c)}</div><div class="regua" aria-hidden="true"></div><div class="barra"><button data-a="guarda" aria-pressed="false">${I('pasta')}<span>Guardar</span></button><button data-a="mem" aria-pressed="false">${I('mente')}<span>Memorizar</span></button><button class="so" data-a="marca" aria-pressed="false" aria-label="Marcar">${I('marca')}</button><button class="so" data-a="env" aria-label="Compartilhar">${I('env')}</button></div></div>`;
   const f=$('.feed');L.fim=[l,c];ajustar([...f.children]);
   obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)ativar(e.target)}),{root:f,rootMargin:'-49.500% 0px -49.500% 0px'});
   [...f.children].forEach(s=>obs.observe(s));
@@ -47,7 +51,7 @@ function ativar(s){
   if(!L||s===L.sec&&s.classList.contains('a'))return;
   $('.vs.a')?.classList.remove('a');s.classList.add('a');L.sec=s;
   const[l,c,v]=s.dataset.r.split('.').map(Number);posicao(l,c,v||1);regua(l,c,v);
-  const m=$('[data-a=marca]'),on=!!v&&!!mk(l,c,v);m.setAttribute('aria-pressed',on);$('span',m).textContent=on?'Marcado':'Marcar';m.style.opacity=v?1:.35;
+  botoes();
   clearTimeout(tVisto);if(v)tVisto=setTimeout(()=>{if(L&&!document.hidden)verVersos(l,c,[v])},900);
   const[fl,fc]=L.fim;if(l===fl&&c===fc&&v>=VERSOS[l][c-1]-4){const p=seguinte(l,c);if(p){const f=$('.feed'),d=document.createElement('div');d.innerHTML=capitulo(...p);const n=[...d.children];f.append(...n);ajustar(n);n.forEach(x=>obs.observe(x));L.fim=p}}
 }
@@ -87,12 +91,12 @@ function gestosPagina(t){
     const r=t.getBoundingClientRect(),f=(e.clientX-r.left)/r.width;if(f<.28)virar(-1);else if(f>.6)virar(1);else t.classList.toggle('ver')});
   t.addEventListener('contextmenu',e=>e.preventDefault());t.style.touchAction='none';
 }
-function opcoes(l,c,v){abrirFolha(`<h2>${nomeCap(l,c)}:${v}</h2><p class="b" style="font-size:19px;line-height:1.45;margin:14px 0 22px">${texto(l,c,v)}</p><button class="bot" data-m>${mk(l,c,v)?'Tirar a marca':'Marcar'}</button><button class="pil" data-e style="background:var(--vazio);width:100%;justify-content:center;min-height:54px;border-radius:27px;margin-top:10px">${I('env')}Compartilhar</button>`);
-  $('#folha [data-m]').onclick=()=>{fecharFolha();alternarMarca(l,c,v)};$('#folha [data-e]').onclick=()=>{fecharFolha();compartilhar(l,c,v)}}
+function opcoes(l,c,v){abrirFolha(`<h2>${nomeCap(l,c)}:${v}</h2><p class="b" style="font-size:19px;line-height:1.45;margin:14px 0 22px">${texto(l,c,v)}</p><button class="bot" data-g>${guardadoEm(l,c,v).length?'Guardado. Mudar temas':'Guardar em um tema'}</button><div class="dupla"><button class="pil" data-d>${I('mente')}${memDe(l,c,v)?'Memorizando':'Memorizar'}</button><button class="pil" data-m>${I('marca')}${mk(l,c,v)?'Desmarcar':'Marcar'}</button></div><div class="dupla"><button class="pil" data-e>${I('env')}Compartilhar</button></div>`);
+  $('#folha [data-g]').onclick=()=>folhaGuardar(l,c,v);$('#folha [data-d]').onclick=()=>{fecharFolha();const r=memDe(l,c,v);r?opcoesMem(r,botoes):BIBLIA.b[l][c-1][v-1]?botaoMemorizar(fazRef(l,c,v)):avisar('Esse versículo não tem texto nesta tradução.')};$('#folha [data-m]').onclick=()=>{fecharFolha();alternarMarca(l,c,v)};$('#folha [data-e]').onclick=()=>{fecharFolha();compartilhar(l,c,v)}}
 
 /* comuns */
-function alternarMarca(l,c,v){if(D.cfg.modo==='v'&&$('.vs.a')?.classList.contains('capa'))return;const k=`${l}.${c}.${v}`,on=!D.marcas[k];on?D.marcas[k]=1:delete D.marcas[k];salvar();
-  const e=$(`[data-r="${k}"] .tx`)||$(`.rolo [data-v="${v}"]`);if(e){on?e.dataset.on=1:delete e.dataset.on;riscar(e,on)}vibrar(10);const m=$('[data-a=marca]');if(m){mover($('svg',m),[{transform:'scale(.5) rotate(-14deg)'},{transform:'none'}],460,{easing:MOLA});m.setAttribute('aria-pressed',on);$('span',m).textContent=on?'Marcado':'Marcar'}}
+function alternarMarca(l,c,v){const k=`${l}.${c}.${v}`,on=!D.marcas[k];on?D.marcas[k]=1:delete D.marcas[k];salvar();
+  const e=$(`[data-r="${k}"] .tx`)||$(`.rolo [data-v="${v}"]`);if(e){on?e.dataset.on=1:delete e.dataset.on;riscar(e,on)}vibrar(10);const m=$('[data-a=marca]');if(m){mover($('svg',m),[{transform:'scale(.5) rotate(-14deg)'},{transform:'none'}],460,{easing:MOLA});botoes()}}
 async function compartilhar(l,c,v){const t=puro(BIBLIA.b[l][c-1][v-1]);if(!t)return;const m=`“${t}”\n${nomeCap(l,c)}:${v} (Bíblia Livre)`;
   if(navigator.share)try{await navigator.share({text:m});return}catch(e){if(e.name==='AbortError')return}
   try{await navigator.clipboard.writeText(m);avisar('Versículo copiado')}catch(e){avisar('Não consegui compartilhar neste navegador.')}}
@@ -111,13 +115,13 @@ function ajustes(){
   f.querySelectorAll('[data-modo]').forEach(b=>b.onclick=()=>{c.modo=b.dataset.modo;salvar();f.querySelectorAll('[data-modo]').forEach(x=>x.setAttribute('aria-pressed',x===b));refaz();mover(app,[{opacity:0},{opacity:1}],320)});
   f.querySelectorAll('[data-papel]').forEach(b=>b.onclick=()=>{c.papel=b.dataset.papel;salvar();aparencia();f.querySelectorAll('[data-papel]').forEach(x=>x.setAttribute('aria-pressed',x===b));pular($('i',b),.86)});
 }
-function aparencia(){document.documentElement.dataset.papel=D.cfg.papel;$('#luz').style.opacity=D.cfg.luz/100*.34;$('meta[name=theme-color]').content=getComputedStyle(document.documentElement).getPropertyValue(L?(D.cfg.modo==='p'?'--pagina':'--ler'):'--papel').trim()}
+function aparencia(){document.documentElement.dataset.papel=D.cfg.papel;$('#luz').style.opacity=D.cfg.luz/100*.34;$('meta[name=theme-color]').content=getComputedStyle(document.documentElement).getPropertyValue(TREINO?'--ceu':PREGA?'--ler':L?(D.cfg.modo==='p'?'--pagina':'--ler'):'--papel').trim()}
 
 /* tempo: conta só com a leitura aberta na tela e um toque nos últimos 2 minutos */
 let trava=null,pausa=false;
-async function prenderTela(){aparencia();if(!trava&&navigator.wakeLock&&!document.hidden)try{const t=await navigator.wakeLock.request('screen');if(!L)return t.release();trava=t;t.addEventListener('release',()=>{if(trava===t)trava=null})}catch(e){}}
+async function prenderTela(){aparencia();if(!trava&&navigator.wakeLock&&!document.hidden)try{const t=await navigator.wakeLock.request('screen');if(!L&&!PREGA)return t.release();trava=t;t.addEventListener('release',()=>{if(trava===t)trava=null})}catch(e){}}
 function soltarTela(){trava?.release().catch(()=>{});trava=null}
-['pointerdown','touchmove','wheel','keydown'].forEach(e=>addEventListener(e,()=>{ultimoGesto=Date.now();if(L&&!trava)prenderTela()},{passive:true}));
+['pointerdown','touchmove','wheel','keydown'].forEach(e=>addEventListener(e,()=>{ultimoGesto=Date.now();if((L||PREGA)&&!trava)prenderTela()},{passive:true}));
 document.addEventListener('scroll',()=>{ultimoGesto=Date.now()},{passive:true,capture:true});
 let antes=Date.now(),desdeSalvo=0;
 function bater(){

@@ -1,20 +1,20 @@
-const P={casa:'M4 11l8-7 8 7v9h-5v-6H9v6H4z',livro:'M12 6c-2-1.600-5-2-8-2v14c3 0 6 .4 8 2 2-1.600 5-2 8-2V4c-3 0-6 .4-8 2zM12 6v14',baixo:'M6 9l6 6 6-6',dir:'M9 5l7 7-7 7',esq:'M15 5l-7 7 7 7',env:'M12 15V3M8 7l4-4 4 4M5 12v8h14v-8',busca:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l5 5',fechar:'M6 6l12 12M18 6L6 18',marca:'M7 4h10v16l-5-4-5 4z'};
+const P={casa:'M4 11l8-7 8 7v9h-5v-6H9v6H4z',livro:'M12 6c-2-1.600-5-2-8-2v14c3 0 6 .4 8 2 2-1.600 5-2 8-2V4c-3 0-6 .4-8 2zM12 6v14',baixo:'M6 9l6 6 6-6',dir:'M9 5l7 7-7 7',esq:'M15 5l-7 7 7 7',env:'M12 15V3M8 7l4-4 4 4M5 12v8h14v-8',busca:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l5 5',fechar:'M6 6l12 12M18 6L6 18',marca:'M7 4h10v16l-5-4-5 4z',pasta:'M3 7c0-1 .8-2 2-2h4l2 3h8c1.200 0 2 .8 2 2v8c0 1-.8 2-2 2H5c-1.200 0-2-1-2-2z',mais:'M12 5v14M5 12h14',ok:'M5 12.500l4.500 4.500L19 7',lapis:'M4 20l1-4L16 5l3 3L8 19zM14 7l3 3',arr:'M5 8h14M5 12h14M5 16h14',mente:'M12 3a9 9 0 1 0 9 9M12 8a4 4 0 1 0 4 4M12 12l8-8M17 4h3v3'};
 const I=(n,t=22)=>`<svg class="i" viewBox="0 0 24 24" style="width:${t}px;height:${t}px" aria-hidden="true"><path d="${P[n]}"/></svg>`;
 const app=document.getElementById('app'),$=(s,e=document)=>e.querySelector(s);
 const ir=h=>{location.hash=h};
-$('#nav').innerHTML=`<a href="#/hoje">${I('casa')}Hoje</a><a href="#/livros">${I('livro')}Ler</a>`;
-function nav(a){const n=$('#nav');n.classList.toggle('fora',a===null);n.inert=a===null;if(a===null)return;n.dataset.a=a;[...n.children].forEach((x,i)=>i===a?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'))}
+$('#nav').innerHTML=[['hoje','casa','Hoje'],['livros','livro','Ler'],['temas','pasta','Temas'],['memorizar','mente','Memorizar']].map(x=>`<a href="#/${x[0]}">${I(x[1])}${x[2]}</a>`).join('');$('#nav').style.setProperty('--n',$('#nav').children.length);
+function nav(a){const n=$('#nav');n.classList.toggle('fora',a===null);n.inert=a===null;if(a===null)return;n.style.setProperty('--a',a);[...n.children].forEach((x,i)=>i===a?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'))}
 const plural=(n,a,b)=>n===1?a:b;
 const pct=()=>{const x=lidosTotal()/TOTAL*100;return x===0?'0':x<1?'<1':x>99&&x<100?'99':String(Math.round(x))};
 const classeDia=k=>{const d=D.dias[k];return !d?'':d.s>=META?'cheia':k===hoje()?'cone':'pouco'};
 const pDia=k=>Math.min(1,(D.dias[k]?.s||0)/META).toFixed(3);
 
 function telaHoje(){
-  const s=dia().s,m=Math.floor(s/60),f=Math.max(1,Math.ceil((META-s)/60)),n=seguidos(),pos=D.pos||{l:42,c:1,v:1},h=new Date(),lt=lidosTotal();
+  const s=dia().s,m=Math.floor(s/60),f=Math.max(1,Math.ceil((META-s)/60)),n=seguidos(),pos=D.pos||{l:42,c:1,v:1},h=new Date(),tv=temaDaVez(),rv=paraHoje();
   app.innerHTML=`<div class="tela"><div class="lin" style="align-items:flex-start"><div><h1 class="min">${m} min</h1><p style="font-size:17px;margin-top:8px">${s>=META?'O dia de hoje já conta.':m?`${plural(f,'Falta','Faltam')} ${f} para o dia de hoje contar.`:'Leia 15 minutos para o dia contar.'}</p></div><div class="anel cone" style="--p:${pDia(hoje())}" aria-hidden="true"></div></div>
   <div class="sem">${Array.from({length:7},(_,i)=>{const d=somaDias(h,i-6),k=diaDe(d);return`<div><span class="bola ${classeDia(k)}" style="--p:${pDia(k)}"></span>${'DSTQQSS'[d.getDay()]}</div>`}).join('')}</div>
-  <div class="pilha"><a class="cart" href="#/calendario" style="background:var(--areia)"><span class="lin"><b>${n?`${n} ${plural(n,'dia seguido','dias seguidos')}`:'Calendário'}</b><span>${n?'Calendário':'Seus dias de leitura'}</span></span></a>
-  <a class="cart" href="#/progresso" style="background:var(--lilas)"><span class="lin"><b>${pct()}% da Bíblia</b><span>${lt===TOTAL?'Completa':`faltam ${(TOTAL-lt).toLocaleString('pt-BR')} capítulos`}</span></span></a>
+  <div class="lin atalhos"><a href="#/calendario">${n?`${n} ${plural(n,'dia seguido','dias seguidos')}`:'Calendário'}${I('dir',17)}</a><a href="#/progresso">${pct()}% da Bíblia${I('dir',17)}</a></div>
+  <div class="pilha">${rv.length?`<a class="cart" href="#/treino" style="background:var(--areia)"><span class="lin"><b>Revisar ${nVers(rv.length)}</b><span class="nq">${minRev(rv.slice(0,POR_VEZ))} min</span></span></a>`:''}${tv?`<a class="cart" href="#/tema/${tv.id}" style="background:var(--lilas)"><span class="lin"><b class="corta">Tema: ${esc(maiusc(tv.nome))}</b><span class="nq">${tv.vs.length?nVers(tv.vs.length):'pasta vazia'}</span></span></a>`:''}
   <div class="cart" style="background:var(--agua)"><div class="lin"><b>${nomeCap(pos.l,pos.c)}</b><span>versículo ${pos.v} de ${VERSOS[pos.l][pos.c-1]}</span></div><p class="b trecho"></p><button class="bot" id="cont">${D.pos?'Continuar lendo':'Começar a ler'}</button></div></div></div>`;nav(0);
   mover($('.anel'),[{'--p':0},{'--p':+pDia(hoje())}],900);
   $('#cont').onclick=()=>ir(`#/ler/${pos.l}/${pos.c}/${pos.v}`);
@@ -53,20 +53,20 @@ function miolo(a,z){const l=abertos.liv,cheio=lidosDe(l)===VERSOS[l].length;
   <div class="caps">${VERSOS[l].map((_,i)=>{const c=i+1,li=D.lidos[chave(l,c)],aq=D.pos?.l===l&&D.pos.c===c;return`<button data-cap="${c}" class="${li?'lido':aq?'aqui':''}" aria-label="${nomeCap(l,c)}${li?', lido':''}">${c}</button>`}).join('')}</div>
   <div class="acoes-liv">${abertos.marcar?`<button data-todos="1">${cheio?'Desmarcar o livro todo':'Marcar o livro todo'}</button><button data-marcar="1">Pronto</button>`:`<button data-marcar="1">Marcar o que já li</button>`}</div>${abertos.marcar?'<p style="font-size:15px;margin-top:12px">Toque nos capítulos que você já leu.</p>':''}</div>`}
 let INDICE=null;
-function resultados(e,t){
+function resultados(e,t,{vale=()=>termo.trim()===t,soVerso=false,escolher=h=>ir(h)}={}){
   const q=semAcento(t).replace(/\s+/g,' '),m=q.match(/^((?:[123] ?)?[a-z][a-z ]*?) ?(?:(\d+)(?: ?[:., ] ?(\d+))?)?$/),itens=[],cru=t.normalize('NFC').toLowerCase().replace(/[\d:., ]+$/,'');
   if(m){const n=m[1].replace(/ /g,''),c=+m[2]||0,v=+m[3]||0;
-    NOMES.forEach((x,l)=>{const y=semAcento(x).replace(/ /g,''),ab=semAcento(ABREV[l]);if(!(y.startsWith(n)||ab===n))return;if(c>VERSOS[l].length||(v&&v>VERSOS[l][c-1]))return;
+    NOMES.forEach((x,l)=>{const y=semAcento(x).replace(/ /g,''),ab=semAcento(ABREV[l]);if(!(y.startsWith(n)||ab===n))return;if((soVerso&&!v)||c>VERSOS[l].length||(v&&v>VERSOS[l][c-1]))return;
       itens.push({o:x.toLowerCase()===cru?-1:ab===n&&l!==17?0:y===n?1:2,h:`<button class="res" data-ir="#/ler/${l}/${c||1}${v?'/'+v:''}"><b style="font-size:20px">${c?nomeCap(l,c)+(v?':'+v:''):x}</b></button>`})})}
-  itens.sort((a,b)=>a.o-b.o);e.innerHTML=`<div style="margin-top:14px">${itens.map(x=>x.h).join('')}<div id="txt"></div></div>`;
-  e.onclick=ev=>{const b=ev.target.closest('[data-ir]');if(b)ir(b.dataset.ir)};
-  if(q.length<3||/\d/.test(q)){if(!itens.length)$('#txt').innerHTML='<p class="m" style="padding-top:16px">Nada com esse nome. Tente "João 3:16", "Sl 23" ou uma palavra.</p>';return}
-  carregar().then(()=>{if(termo.trim()!==t)return;
+  itens.sort((a,b)=>a.o-b.o);e.innerHTML=`<div style="margin-top:14px">${itens.map(x=>x.h).join('')}<div class="txt"></div></div>`;const txt=$('.txt',e);
+  e.onclick=ev=>{const b=ev.target.closest('[data-ir]');if(b)escolher(b.dataset.ir)};
+  if(q.length<3||/\d/.test(q)){if(!itens.length)txt.innerHTML=`<p class="m" style="padding-top:16px">${soVerso?'Escreva o livro, o capítulo e o versículo, como "João 3:16", ou uma palavra.':'Nada com esse nome. Tente "João 3:16", "Sl 23" ou uma palavra.'}</p>`;return}
+  carregar().then(()=>{if(!vale())return;
     if(!INDICE){INDICE=[];BIBLIA.b.forEach((b,l)=>b.forEach((c,ci)=>c.forEach((x,vi)=>INDICE.push([l,ci+1,vi+1,semAcento(puro(x))]))))}
     let n=0,h='';for(const[l,c,v,x]of INDICE){const p=x.indexOf(q);if(p<0)continue;n++;if(n>60)continue;
       const o=puro(BIBLIA.b[l][c-1][v-1]),ini=p>70?o.lastIndexOf(' ',p-40)+1:0,mesmo=o.normalize('NFC').length===x.length;
       h+=`<button class="res" data-ir="#/ler/${l}/${c}/${v}"><b>${nomeCap(l,c)}:${v}</b><p class="b">${ini?'… ':''}${mesmo?esc(o.slice(ini,p))+'<mark>'+esc(o.slice(p,p+q.length))+'</mark>'+esc(o.slice(p+q.length)):esc(o)}</p></button>`}
-    $('#txt').innerHTML=n?`<p class="m" style="padding:18px 0 4px">${n===1?'1 versículo':n.toLocaleString('pt-BR')+' versículos'}${n>60?', mostrando os 60 primeiros':''}</p>${h}`:itens.length?'':'<p class="m" style="padding-top:16px">Nenhum versículo com esse texto na Bíblia Livre.</p>'}).catch(()=>avisar('Não consegui abrir a Bíblia. Verifique a internet.'));
+    txt.innerHTML=n?`<p class="m" style="padding:18px 0 4px">${n===1?'1 versículo':n.toLocaleString('pt-BR')+' versículos'}${n>60?', mostrando os 60 primeiros':''}</p>${h}`:itens.length?'':'<p class="m" style="padding-top:16px">Nenhum versículo com esse texto na Bíblia Livre.</p>'}).catch(()=>avisar('Não consegui abrir a Bíblia. Verifique a internet.'));
 }
 
 let mes=null,diaSel=null;

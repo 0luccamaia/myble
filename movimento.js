@@ -5,6 +5,7 @@ const mover=(e,q,ms=300,o={})=>{if(!e||calmo.matches||!e.animate)return null;ret
 const pular=(e,de=.72,ms=380,o)=>mover(e,[{transform:`scale(${de})`},{transform:'none'}],ms,{easing:MOLA,...o});
 const onda=(es,ini=0,total=260,de=.6)=>{const a=[...es],p=Math.min(16,total/Math.max(1,a.length));a.forEach((e,i)=>pular(e,de,320,{delay:Math.abs(i-ini)*p}))};
 const rolar=(e,d)=>mover(e,[{transform:`translateY(${d*.32}em)`,opacity:0},{transform:'none',opacity:1}],320);
+const tremer=e=>{vibrar(14);mover(e,[0,-9,8,-6,4,0].map(x=>({transform:`translateX(${x}px)`})),360,{easing:'ease-out'})};
 const vibrar=n=>{try{navigator.vibrate?.(n)}catch(e){}};
 
 /* aperto: afunda ao encostar, volta com mola ao soltar */
@@ -15,13 +16,13 @@ addEventListener('pointerdown',e=>{const t=e.target.closest?.(TOCAVEL);if(!t)ret
 
 /* de onde veio o toque: a tela nova nasce do que foi tocado */
 let gatilho=null;
-const retrato=e=>{if(!e)return null;const p=document.getElementById('palco').getBoundingClientRect(),r=e.getBoundingClientRect();if(r.bottom<p.top+20||r.top>p.bottom-20||!r.width)return null;const c=getComputedStyle(e);
-  return{t:r.top-p.top,d:p.right-r.right,b:p.bottom-r.bottom,e:r.left-p.left,raio:Math.min(parseFloat(c.borderTopLeftRadius)||0,r.height/2),cor:c.backgroundColor}};
-addEventListener('click',e=>{const t=e.target.closest?.('.cart,[data-cap],.res');gatilho=t?{...retrato(t),quando:Date.now()}:null},true);
+const retrato=e=>{if(!e)return null;const p=document.getElementById('palco').getBoundingClientRect(),r=e.getBoundingClientRect();if(r.bottom<p.top+20||r.top>p.bottom-20||!r.width)return null;const c=getComputedStyle(e),k=e.dataset.cor;
+  return{t:r.top-p.top,d:p.right-r.right,b:p.bottom-r.bottom,e:r.left-p.left,raio:k?14:Math.min(parseFloat(c.borderTopLeftRadius)||0,r.height/2),cor:k?`var(--${k})`:c.backgroundColor}};
+addEventListener('click',e=>{const t=e.target.closest?.('.cart,.atalhos>a,[data-cap],.res,.pasta.frente,#pregar,#revisar');gatilho=t?{...retrato(t),quando:Date.now()}:null},true);
 
-const NIVEL={hoje:0,livros:0,calendario:1,progresso:1,ler:2};
+const NIVEL={hoje:0,livros:0,temas:0,memorizar:0,calendario:1,progresso:1,tema:1,treino:1,ler:2,pregar:2},ABAS=['hoje','livros','temas','memorizar'];
 let limpar=null;
-function fotografar(){const v=app.firstElementChild;if(!v||calmo.matches)return null;const s=[v,...v.querySelectorAll('.feed')].map(e=>[e,e.scrollTop]);return{v,s}}
+function fotografar(){const v=app.firstElementChild;if(!v||calmo.matches)return null;const s=[v,...v.querySelectorAll('.feed,.tela')].map(e=>[e,e.scrollTop]);return{v,s}}
 function trocarTela(de,para,foto){
   limpar?.();if(!foto||!de)return;
   const vl=document.getElementById('velho'),cor=document.getElementById('cor'),g=gatilho&&Date.now()-gatilho.quando<700?gatilho:null;gatilho=null;
@@ -31,11 +32,11 @@ function trocarTela(de,para,foto){
   if(de===para){vl.replaceChildren();as.push(mover(app,[{transform:'translateY(-26px)',opacity:0},{transform:'none',opacity:1}],320))}
   else if(b>a&&g?.cor){cor.style.display='block';cor.style.background=g.cor;
     as.push(mover(app,[{clipPath:corte(g)},{clipPath:todo}],420),mover(cor,[{clipPath:corte(g),opacity:1},{opacity:.0,offset:.55},{clipPath:todo,opacity:0}],420,{fill:'both'}),mover(vl,[{transform:'none'},{transform:'scale(.965)'}],420))}
-  else if(b<a){vl.style.zIndex=3;const alvo=de==='ler'?(para==='livros'?`[data-cap="${D.pos?.c}"]`:'.pilha>.cart:last-child'):`.pilha>[href="#/${de}"]`,r=retrato(app.querySelector(alvo));
+  else if(b<a){vl.style.zIndex=3;const alvo=de==='ler'?(para==='livros'?`[data-cap="${D.pos?.c}"]`:'.pilha>.cart:last-child'):de==='tema'?'.pasta.frente':de==='pregar'?'#pregar':de==='treino'?'#revisar':`.atalhos>[href="#/${de}"]`,r=retrato(app.querySelector(alvo));
     if(r){cor.style.display='block';cor.style.background=r.cor;as.push(mover(vl,[{clipPath:todo,opacity:1},{opacity:1,offset:.7},{clipPath:corte(r),opacity:0}],360,{easing:VAI,fill:'both'}),mover(cor,[{clipPath:todo,opacity:0},{opacity:.9,offset:.8},{clipPath:corte(r),opacity:0}],360,{easing:VAI,fill:'both'}))}
     else as.push(mover(vl,[{transform:'none',opacity:1},{transform:'translateY(60px)',opacity:0}],260,{easing:VAI,fill:'both'}));
     as.push(mover(app,[{transform:'scale(.965)'},{transform:'none'}],360))}
-  else if(a===b){const d=para==='livros'?1:-1;as.push(mover(app,[{transform:`translateX(${d*100}%)`},{transform:'none'}],380),mover(vl,[{transform:'none'},{transform:`translateX(${-d*100}%)`}],380,{fill:'both'}))}
+  else if(a===b){const d=ABAS.indexOf(para)>ABAS.indexOf(de)?1:-1;as.push(mover(app,[{transform:`translateX(${d*100}%)`},{transform:'none'}],380),mover(vl,[{transform:'none'},{transform:`translateX(${-d*100}%)`}],380,{fill:'both'}))}
   else as.push(mover(app,[{transform:'translateY(40px)',opacity:0},{transform:'none',opacity:1}],320));
   Promise.allSettled(as.filter(Boolean).map(x=>x.finished)).then(fim);
 }

@@ -3,8 +3,8 @@ const META=900,PPM=180; // 15 minutos; palavras por minuto numa leitura calma
 const CHAVE='myble.v1';
 // nome antigo do app: traz o progresso que já existia
 try{const a=localStorage.getItem('vereda.v1');if(a){if(!localStorage.getItem(CHAVE))localStorage.setItem(CHAVE,a);localStorage.removeItem('vereda.v1')}}catch(e){}
-const PADRAO={v:1,dias:{},lidos:{},vistos:{},marcas:{},pos:null,ritmo:4,dica:0,cfg:{modo:'v',tam:33,papel:'papel',luz:0,descanso:true}};
-let D=(()=>{try{const g=JSON.parse(localStorage.getItem(CHAVE)||'{}');return{...PADRAO,...g,cfg:{...PADRAO.cfg,...(g.cfg||{})}}}catch(e){return structuredClone(PADRAO)}})();
+const PADRAO={v:1,dias:{},lidos:{},vistos:{},marcas:{},pos:null,ritmo:4,dica:0,temas:[],mem:{},cfg:{modo:'v',tam:33,papel:'papel',luz:0,descanso:true,pulpito:34}};
+let D=(()=>{try{const g=JSON.parse(localStorage.getItem(CHAVE)||'{}');return{...structuredClone(PADRAO),...g,cfg:{...PADRAO.cfg,...(g.cfg||{})}}}catch(e){return structuredClone(PADRAO)}})();
 let avisouErro=false;
 function salvar(){try{localStorage.setItem(CHAVE,JSON.stringify(D))}catch(e){if(!avisouErro){avisouErro=true;avisar('Não consegui guardar seu progresso. Veja se o navegador está em modo anônimo.')}}}
 
@@ -45,4 +45,4 @@ const html=t=>esc(t).replace(/\[/g,'<i>').replace(/\]/g,'</i>'); // itálico = p
 const puro=t=>t.replace(/[[\]]/g,'');
 const semAcento=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 
-let tAviso;function avisar(t,ms=2600){const a=document.getElementById('aviso');a.textContent=t;a.classList.add('on');clearTimeout(tAviso);tAviso=setTimeout(()=>a.classList.remove('on'),ms)}
+let tAviso;function avisar(t,ms=2600,acao){const a=document.getElementById('aviso');a.textContent=t;a.classList.toggle('com',!!acao);if(acao){const b=document.createElement('button');b.textContent=acao[0];b.onclick=()=>{a.classList.remove('on');acao[1]()};a.append(b)}a.classList.add('on');clearTimeout(tAviso);tAviso=setTimeout(()=>a.classList.remove('on'),ms)}
